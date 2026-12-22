@@ -1,0 +1,14 @@
+# LOW-RELEVANCE JOB TITLES
+# Titles containing these phrases receive a score reduction.
+# Remove a line if you want those roles considered normally.
+doctor
+medical
+nurse
+midwife
+engineer
+technician
+teacher
+driver
+security guard
+veterinarian
+vet

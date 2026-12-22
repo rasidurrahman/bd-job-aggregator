@@ -1,0 +1,14 @@
+# EDUCATION KEYWORDS
+# Add your degree names, subjects, and fields of study below.
+# Use one keyword or phrase per line. Matching is case-insensitive.
+bba
+bachelor of business administration
+business administration
+business studies
+bbs
+management
+marketing
+accounting
+finance
+human resource
+hrm

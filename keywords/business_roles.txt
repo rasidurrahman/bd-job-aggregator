@@ -1,0 +1,28 @@
+# BUSINESS ROLE KEYWORDS
+# Add job titles or role-related phrases you want the program to prioritize.
+# Use one keyword or phrase per line.
+business development
+marketing
+sales
+account
+finance
+banking
+relationship
+client
+customer
+commercial
+management
+admin
+administration
+hr
+human resource
+procurement
+supply chain
+brand
+merchandising
+operations
+business
+executive
+officer
+area manager
+branch manager
