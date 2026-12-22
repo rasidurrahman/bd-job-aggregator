@@ -1,82 +1,146 @@
-# Modular Job Finder
+# BD Job Aggregator
 
-A Python job-search project refactored from the original Bdjobs collector.
+Search several Bangladeshi job sites at once, rank the results against your own profile, and browse them in a web dashboard or export them to Excel.
 
-## Project structure
+**Sources:** Bdjobs · AllJobs (government jobs, by Teletalk) · NextJobz
 
-```text
-job_finder/
-├── main.py
-├── bdjobs.py
-├── scoring.py
-├── exporters.py
-├── utils.py
-├── requirements.txt
-├── keywords/
-│   ├── education.txt
-│   ├── business_roles.txt
-│   ├── relevant_skills.txt
-│   └── low_relevance_roles.txt
-└── job_results/       # created automatically
-```
+## What you get
 
-## 1. Customize your keywords
+- One search across all three sites
+- A match score (0–100) and a High, Medium or Low priority for every job
+- **NEW** labels for jobs you haven't seen for that search before
+- Sorting, filtering, and CSV or Excel export
 
-Open the files inside `keywords/` using Notepad or another text editor.
+## Quick start
 
-- `education.txt`: your degree, subject, and field-of-study terms.
-- `business_roles.txt`: job titles and roles you want to find.
-- `relevant_skills.txt`: skills or functions that should improve a match.
-- `low_relevance_roles.txt`: job titles that should receive a score reduction.
+### 1. Install Python
 
-Put one keyword or phrase on each line. Lines beginning with `#` are comments.
-Matching is case-insensitive. You do not need to edit Python code to change these lists.
+You need **Python 3.9 or newer** from [python.org](https://www.python.org/downloads/). On Windows, tick **Add Python to PATH** during installation.
 
-## 2. Install and run
+### 2. Open a terminal in the project folder
 
-From PowerShell, change directory to this project folder:
+On Windows, open the folder in File Explorer, type `powershell` in the address bar and press Enter.
+
+### 3. Install the Excel library
 
 ```powershell
 py -m pip install -r requirements.txt
+```
+
+On macOS or Linux, use `python3` instead of `py` in all commands.
+
+### 4. Start the dashboard
+
+```powershell
+py app.py
+```
+
+Open <http://localhost:8765> in your browser and click **Fetch jobs**. Keep the terminal open while you use it, and press `Ctrl+C` to stop.
+
+## Using the dashboard
+
+| To do this | Do this |
+|---|---|
+| Search for jobs | Type a keyword or location, then click **Fetch jobs** |
+| Search within results | Use **Search all columns** |
+| Narrow the list | Use the filter drop-downs |
+| Sort | Click a column header (click again to reverse) |
+| See a job post | Click **Open** in the last column |
+| Save the results | Click **CSV** or **Excel** |
+| Clear your filters | Click **Reset filters** |
+
+Exports contain the rows that match your current filters, across all pages.
+
+### Open it on your phone
+
+Connect your phone to the same Wi-Fi as your computer, then open the **Mobile access** address shown in the terminal. If it doesn't load, allow Python through your firewall for private networks.
+
+> **Security note:** the dashboard has no password, and other devices on your network can open it. Don't run it on public Wi-Fi, and don't forward port 8765 to the internet.
+
+## Prefer the command line?
+
+```powershell
 py main.py
 ```
 
-Enter a search keyword or location when prompted. Press Enter to use `Noakhali`.
+Enter a keyword, or press Enter to search `Noakhali`. Results are saved in `job_results/`:
 
-Excel export requires `openpyxl`; CSV export uses Python's standard library.
+| File | Contents |
+|---|---|
+| `job_matches.xlsx` | All results, formatted and colour-coded |
+| `all_jobs.csv` | All results |
+| `new_jobs.csv` | Only jobs not seen before for this keyword |
+| `seen_jobs.json` | Search history, used to detect new jobs |
 
-## 3. Adding another job website
+These files are overwritten on each run, except the history, which grows. Close `job_matches.xlsx` before searching again.
 
-Each website should have its own adapter module, like `bdjobs.py`.
-An adapter should:
+The first search for a keyword only records a starting point, so nothing is marked as new. The dashboard and command line share this history.
 
-1. Have a `name` attribute.
-2. Implement `fetch_all(keyword)`.
-3. Return `(jobs, metadata)`.
-4. Return job dictionaries using the common fields where possible:
-   `jobTitle`, `companyName`, `location`, `eduRec`, `jobDescription`,
-   `jobContext`, `deadline`, and `job_url`.
-5. Provide a stable `Jobid` when the site has one.
+## Search tips
 
-Then import the new adapter in `main.py` and add an instance to `sources`:
+| Example | Meaning |
+|---|---|
+| `Noakhali` | A location |
+| `Accountant` | A job title or keyword |
+| `Accountant in Noakhali` | Role and location |
+| `remote` | Remote jobs |
 
-```python
-from another_site import AnotherSite
+NextJobz understands these as locations, roles or remote filters. Bdjobs and AllJobs receive your text as a plain keyword, so try simpler searches if you get few results.
 
-sources = [
-    Bdjobs(),
-    AnotherSite(),
-]
+## Make the scores fit you
+
+The default keywords suit a **business (BBA) graduate**. Edit the files in `keywords/` to match your own background. No coding is needed.
+
+| File | Put here | Effect on score |
+|---|---|---|
+| `education.txt` | Your degree and subjects | +45 |
+| `business_roles.txt` | Job titles you want | Up to +35 |
+| `relevant_skills.txt` | Your skills | Up to +20 |
+| `low_relevance_roles.txt` | Job titles to push down | −35 |
+
+A job that asks for a general degree (such as "bachelor" or "any discipline") also gets +15.
+
+**High** is 65 or more, **Medium** is 35–64, and **Low** is below 35.
+
+Write one keyword per line. Lines starting with `#` are ignored. Matching ignores capitals but also matches inside longer words, so a short keyword like `hr` can match unrelated text. Save your changes, then fetch the jobs again.
+
+A score is only an estimate. Always read the job post to check that you're eligible.
+
+## Troubleshooting
+
+| Problem | Try this |
+|---|---|
+| `py` is not recognized | Reinstall Python with **Add to PATH** ticked, or use `python` |
+| Excel export fails | Run `py -m pip install openpyxl` |
+| A source shows an error | Check your internet and try again. The site may have changed or be down; other sources still work |
+| Port 8765 is already in use | Close the other dashboard window, or change `port` near the bottom of `app.py` |
+| Permission error when saving | Close the Excel or CSV file and run again |
+
+To test NextJobz by itself:
+
+```powershell
+py nextjobz.py Noakhali
 ```
 
-The shared scoring and CSV/Excel exporters can then process results from both sources.
+## For developers
 
-## Important note about LinkedIn
+```text
+├── app.py          # Web dashboard server
+├── main.py         # Command-line version
+├── bdjobs.py       # Bdjobs source
+├── alljobs.py      # AllJobs source
+├── nextjobz.py     # NextJobz source (MCP)
+├── scoring.py      # Match scoring
+├── exporters.py    # CSV and Excel output
+├── utils.py        # Text cleanup
+├── keywords/       # Your scoring keywords
+└── static/         # Dashboard page
+```
 
-This project does not include a LinkedIn adapter yet. LinkedIn does not provide unrestricted public job-search API access, and automated scraping may violate its terms or trigger account restrictions. Before adding it, use an authorized API or another permitted source/method. Do not put account passwords or session cookies in source code.
+### Add another job site
 
-## Notes
+1. Create a new module with a class that has a `name` and a `fetch_all(keyword)` method.
+2. Return `(jobs, metadata)`, where each job is a dictionary using fields such as `Jobid`, `jobTitle`, `companyName`, `location`, `eduRec`, `jobDescription`, `deadline` and `job_url`.
+3. Add the class to the `sources` list in **both** `app.py` and `main.py`.
 
-- The relevance score is a keyword-based estimate, not a guarantee of eligibility.
-- The `seen_jobs.json` history tracks IDs per search keyword. The first run creates a baseline.
-- `job_results/` is created automatically and contains CSV, Excel, and history files.
+LinkedIn isn't included, because automated scraping may break its terms. Use only an authorised API, and never put passwords or cookies in the code.
