@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 from alljobs import AllJobs
 from bdjobs import Bdjobs
 from nextjobz import NextJobz
+from skilljobs import SkillJobs
 from exporters import FIELDS
 from scoring import score_job
 from utils import clean_text, merge_cross_source
@@ -39,6 +40,7 @@ def collect_jobs(keyword):
       Bdjobs(),
       AllJobs(),
       NextJobz(),
+      SkillJobs(),
   ]
 
   for source in sources:
