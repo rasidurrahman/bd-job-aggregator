@@ -9,7 +9,9 @@ FIELDS = [
     "WorkPlace", "JobType", "jobNature", "jobLevel",
     "experience", "eduRec", "Salary", "Vacancies",
     "publishDate", "deadline", "AdType",
-    "listing_type", "location_category", "job_url"
+    "listing_type", "location_category", "job_url",
+    "website", "short_name", "job_title_bn",
+    "org_name_bn", "view_count",
 ]
 
 

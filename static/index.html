@@ -434,7 +434,12 @@ function render(){
  $("body").innerHTML=shown.length?shown.map(j=>`<tr>
  <td>${esc(j.source)}</td><td><span class="pill ${String(j.priority).toLowerCase()}">${esc(j.priority)}</span>${j._is_new?'<span class="pill new">NEW</span>':""}</td>
  <td class="score">${esc(j.match_score)}</td><td>${esc(j.match_reason)}</td><td>${esc(j.Jobid)}</td>
- <td><div class="jobtitle">${esc(j.jobTitle)}</div>${j.job_url?`<div style="margin-top:6px"><a class="link" target="_blank" rel="noopener" href="${esc(j.job_url)}">View job ↗</a></div>`:""}</td>
+ <td>
+  <div class="jobtitle">${esc(j.jobTitle)}</div>
+  ${j.job_title_bn
+    ? `<div>${esc(j.job_title_bn)}</div>`
+    : ""}
+</td>
  <td>${esc(j.companyName)}</td><td>${esc(j.location)}</td><td>${esc(j.WorkPlace)}</td><td>${esc(j.JobType)}</td><td>${esc(j.jobNature)}</td><td>${esc(j.jobLevel)}</td><td>${esc(j.experience)}</td><td>${esc(j.eduRec)}</td><td>${esc(j.Salary)}</td><td>${esc(j.Vacancies)}</td><td>${esc(j.publishDate)}</td><td>${esc(j.deadline)}</td><td>${esc(j.AdType)}</td><td>${esc(j.listing_type)}</td><td>${esc(j.location_category)}</td><td>${j.job_url?`<a class="link" target="_blank" rel="noopener" href="${esc(j.job_url)}">Open ↗</a>`:""}</td></tr>`).join(""):`<tr><td colspan="22" class="empty">No jobs match the current filters.</td></tr>`;
  $("resultSummary").textContent=`Showing ${rows.length.toLocaleString()} of ${allJobs.length.toLocaleString()} jobs`;
  $("range").textContent=rows.length?`${start+1}–${Math.min(start+size,rows.length)} of ${rows.length}`:"No results";
