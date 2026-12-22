@@ -120,9 +120,16 @@ class Handler(BaseHTTPRequestHandler):
 
   def do_GET(self):
     path = urlparse(self.path).path
-    if path in ("/", "/index.html"):
-      data = (BASE_DIR / "static" / "index.html").read_bytes()
-      return self.send_bytes(data, "text/html; charset=utf-8")
+    files = {
+        "/": ("index.html", "text/html"),
+        "/index.html": ("index.html", "text/html"),
+        "/styles.css": ("styles.css", "text/css"),
+        "/app.js": ("app.js", "text/javascript"),
+    }
+    if path in files:
+      name, mime = files[path]
+      data = (BASE_DIR / "static" / name).read_bytes()
+      return self.send_bytes(data, f"{mime}; charset=utf-8")
     self.send_bytes(b'{"error":"Not found"}', "application/json", 404)
 
   def do_POST(self):
