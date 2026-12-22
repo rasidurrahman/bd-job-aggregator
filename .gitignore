@@ -50,3 +50,4 @@ Thumbs.db
 
 # Local tooling
 .python-version.local
+job_results/
