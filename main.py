@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from bdjobs import Bdjobs
+from alljobs import AllJobs
 from scoring import score_job
 from exporters import save_csv, save_excel, FIELDS
 from utils import clean_text
@@ -21,7 +22,7 @@ def main():
 
     sources = [
         Bdjobs(),
-        # Add other adapters here when implemented, e.g. LinkedIn()
+        AllJobs(),
     ]
 
     all_jobs = []
