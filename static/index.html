@@ -432,7 +432,7 @@ function render(){
  renderHeaders();const rows=filtered(),size=Number($("pageSize").value),pages=Math.max(1,Math.ceil(rows.length/size));page=Math.min(page,pages);
  const start=(page-1)*size,shown=rows.slice(start,start+size);
  $("body").innerHTML=shown.length?shown.map(j=>`<tr>
- <td>${esc(j.source)}</td><td><span class="pill ${String(j.priority).toLowerCase()}">${esc(j.priority)}</span>${j._is_new?'<span class="pill new">NEW</span>':""}</td>
+ <td>${esc(j.source)}${j.also_on ? `<div>also on ${esc(j.also_on)}</div>` : ""}</td><td><span class="pill ${String(j.priority).toLowerCase()}">${esc(j.priority)}</span>${j._is_new?'<span class="pill new">NEW</span>':""}</td>
  <td class="score">${esc(j.match_score)}</td><td>${esc(j.match_reason)}</td><td>${esc(j.Jobid)}</td>
  <td>
   <div class="jobtitle">${esc(j.jobTitle)}</div>

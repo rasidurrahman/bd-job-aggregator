@@ -12,7 +12,7 @@ from bdjobs import Bdjobs
 from nextjobz import NextJobz
 from exporters import FIELDS
 from scoring import score_job
-from utils import clean_text
+from utils import clean_text, merge_cross_source
 
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "job_results"
@@ -60,50 +60,48 @@ def collect_jobs(keyword):
 
     except Exception as exc:
       errors.append(f"{source.name}: {exc}")
+      print(f"ERROR from {source.name}: {exc}")
 
+  # Runs only after all sources are done
   unique = {}
   for job in jobs:
-    identity = (
-        job.get("source", ""),
-        clean_text(job.get("Jobid"))
-        or clean_text(job.get("job_url"))
-        or clean_text(job.get("jobTitle")) + clean_text(job.get("companyName")),
-    )
-    unique[identity] = job
+      identity = (
+          job.get("source", ""),
+          clean_text(job.get("Jobid"))
+          or clean_text(job.get("job_url"))
+          or clean_text(job.get("jobTitle")) + clean_text(job.get("companyName")),
+      )
+      unique[identity] = job
   jobs = sorted(
-      unique.values(),
-      key=lambda j: (
-          -int(j.get("match_score", 0)),
-          clean_text(j.get("deadline")),
-      ),
+        unique.values(),
+        key=lambda j: (
+            -int(j.get("match_score", 0)),
+            clean_text(j.get("deadline")),
+        ),
   )
+  jobs = merge_cross_source(jobs)
 
   try:
     history = (
-        json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
-        if HISTORY_FILE.exists()
-        else {}
+          json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+          if HISTORY_FILE.exists()
+          else {}
     )
   except (json.JSONDecodeError, OSError):
-    history = {}
+      history = {}
 
   previous = set(history.get(keyword, []))
-
-  def identity_for(job):
-    return (
-        f'{job.get("source", "")}:{clean_text(job.get("Jobid")) or clean_text(job.get("job_url"))}'
-    )
-
-  current = {identity_for(job) for job in jobs}
+  current = {i for job in jobs for i in job["all_ids"]}
   is_first_run = keyword not in history
-  new_ids = set() if is_first_run else current - previous
+  new_count = 0
   for job in jobs:
-    job["_is_new"] = identity_for(job) in new_ids
+      job["_is_new"] = not is_first_run and not previous.intersection(job["all_ids"])
+      new_count += job["_is_new"]
   history[keyword] = sorted(previous | current)
   HISTORY_FILE.write_text(
-      json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8"
   )
-  return jobs, errors, len(new_ids), is_first_run
+  return jobs, errors, new_count, is_first_run
 
 
 class Handler(BaseHTTPRequestHandler):

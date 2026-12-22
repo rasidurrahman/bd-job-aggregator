@@ -11,7 +11,7 @@ FIELDS = [
     "publishDate", "deadline", "AdType",
     "listing_type", "location_category", "job_url",
     "website", "short_name", "job_title_bn",
-    "org_name_bn", "view_count",
+    "org_name_bn", "view_count", "also_on",
 ]
 
 
