@@ -3,6 +3,7 @@ from pathlib import Path
 
 from bdjobs import Bdjobs
 from alljobs import AllJobs
+from nextjobz import NextJobz
 from scoring import score_job
 from exporters import save_csv, save_excel, FIELDS
 from utils import clean_text
@@ -23,6 +24,7 @@ def main():
     sources = [
         Bdjobs(),
         AllJobs(),
+        NextJobz(),
     ]
 
     all_jobs = []
